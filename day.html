@@ -95,6 +95,38 @@
     @keyframes drift { to { transform: translate(var(--dx), 108vh); } }
     main, .panel { position: relative; z-index: 1; }
     @media (prefers-reduced-motion: reduce) { .snowtxt { display: none; } .leds i { animation: none; } }
+
+    /* plan your day */
+    .pbody { padding: .7rem .7rem 1rem; }
+    .pbody h3 { margin: 1.1rem 0 .55rem; font-size: 12px; letter-spacing: .14em; color: var(--amber); font-weight: 700; display: flex; align-items: baseline; gap: .5rem; }
+    .pbody h3:first-child { margin-top: .2rem; }
+    .pbody h3 b { color: #111; background: var(--key); padding: 0 .3rem; }
+    .pbody h3 small { color: var(--dim); font-weight: 400; letter-spacing: .04em; font-size: 11px; }
+    .chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .chip { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: .4rem; padding: .45rem .6rem; border: 1px solid #333; font-size: 12.5px; color: var(--white); }
+    .chip i { font-style: normal; display: none; width: 1.15rem; height: 1.15rem; border-radius: 50%; background: var(--key); color: #111; font-weight: 700; font-size: 11px; place-items: center; }
+    .chip.on { border-color: var(--key); background: #1d1a0c; }
+    .chip.on i { display: inline-grid; }
+    .crew { display: grid; grid-template-columns: repeat(4, 1fr); gap: .7rem .4rem; }
+    .who { all: unset; cursor: pointer; display: grid; justify-items: center; gap: .3rem; font-size: 11.5px; color: var(--dim); text-align: center; }
+    .who img { width: 62px; height: 62px; border-radius: 50%; object-fit: cover; filter: grayscale(1) brightness(.7); border: 2px solid #333; transition: filter .2s; }
+    .who.on { color: var(--white); font-weight: 600; }
+    .who.on img { filter: none; border-color: var(--up); box-shadow: 0 0 0 2px #000, 0 0 12px #2ee66b55; }
+    .lunch { display: grid; gap: .35rem; }
+    .lu { all: unset; cursor: pointer; display: grid; grid-template-columns: 1.2rem 1fr; gap: .1rem .5rem; align-items: center; padding: .5rem .6rem; border: 1px solid #262626; }
+    .lu::before { content: ""; grid-row: span 2; width: .8rem; height: .8rem; border-radius: 50%; border: 1.5px solid #555; }
+    .lu.on { border-color: var(--up); background: #0c1a10; } .lu.on::before { background: var(--up); border-color: var(--up); box-shadow: 0 0 8px #2ee66b88; }
+    .lu b { font-size: 13px; } .lu span { color: var(--dim); font-size: 11px; }
+    .ticket { margin: 0; padding: .7rem; background: #050505; border: 1px dashed #333; color: var(--white); font: inherit; font-size: 12px; line-height: 1.6; white-space: pre-wrap; }
+    .ticket b { color: var(--amber); font-weight: 600; }
+    .pbody .keys { margin-top: .8rem; }
+    .key { all: unset; cursor: pointer; font-weight: 700; font-size: 13px; letter-spacing: .06em; padding: .65rem 1rem; border-radius: 4px; color: #111; background: var(--key); box-shadow: inset 0 -3px 0 #0003, 0 2px 0 #000; }
+    .key.go { background: var(--go); color: #fff; }
+    .keys { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+    .keyhint { color: var(--dim); font-size: 11px; letter-spacing: .1em; }
+    .lpin { width: 22px; height: 22px; border-radius: 3px; background: #000; border: 1.5px solid var(--up); color: var(--up); display: grid; place-items: center; font-weight: 700; font-size: 11px; opacity: .55; }
+    .lpin.on { background: var(--up); color: #000; opacity: 1; box-shadow: 0 0 10px #2ee66b88; }
+    .legend .lpin { width: 18px; height: 18px; font-size: 10px; }
   </style>
 </head>
 <body>
@@ -106,10 +138,28 @@
     <section class="panel">
       <header><span class="t"><i>5</i>MAP · JACKETS</span><span class="r">STHLM C</span></header>
       <div id="map" role="region" aria-label="Map of the shops"></div>
-      <div class="legend"><span><span class="pin">1</span>PLANNED STOP</span><span><span class="opt"></span>OPTION NEARBY</span><span>TAP A PIN FOR JACKETS</span></div>
+      <div class="legend"><span><span class="pin">1</span>YOUR STOPS</span><span><span class="lpin on">L</span>LUNCH</span><span><span class="opt"></span>OTHER SHOPS</span></div>
+    </section>
+    <section class="panel" id="plan">
+      <header><span class="t"><i>6</i>PLAN YOUR DAY</span><span class="r">TAP TO CHOOSE</span></header>
+      <div class="pbody">
+        <h3><b>A</b>STOPS <small>tap in the order you want to go</small></h3>
+        <div class="chips" id="stopChips"></div>
+        <h3><b>B</b>CREW <small>who comes along</small></h3>
+        <div class="crew" id="crew"></div>
+        <h3><b>C</b>LUNCH <small>pick one</small></h3>
+        <div class="lunch" id="lunch"></div>
+        <h3><b>D</b>TICKET</h3>
+        <pre class="ticket" id="ticket"></pre>
+        <div class="keys">
+          <button type="button" class="key" id="send">SEND</button>
+          <button type="button" class="key go" id="send2">GO ›</button>
+          <span class="keyhint" id="sendhint">SHARE THE PLAN WITH BIBBLAN</span>
+        </div>
+      </div>
     </section>
     <section class="panel">
-      <header><span class="t"><i>6</i>STORES · JACKETS</span><span class="r" id="count"></span></header>
+      <header><span class="t"><i>7</i>STORES · JACKETS</span><span class="r" id="count"></span></header>
       <div class="stores" id="rows"></div>
     </section>
   </main>
@@ -117,47 +167,125 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script>
     const stores = [{"n": "Blugiallo", "a": "Birger Jarlsgatan 2 · by appointment", "ll": [59.33335, 18.07585], "plan": 1, "note": "MADE TO MEASURE · 4–6 WEEKS", "j": [["Custom Made Blazer Beige Brown Brushed Glencheck Wool", "Beige brown glencheck", "https://blugiallo.com/tailored/custom-made-blazer-beige-brown-brushed-glencheck-wool/", "https://blugiallo.com/wp-content/uploads/2025/08/BLUGIALLO-LOOKBOOK-FW25_WOMEN_GLENCHECK_DENIM_SHIRT_5937-1500x1875.jpg"], ["Custom Made 'Nehru' Jacket Earth Beige Undyed Houndstooth Wool", "Earth beige houndstooth", "https://blugiallo.com/tailored/custom-made-nehru-jacket-earth-beige-undyed-houndstooth-wool/", "https://blugiallo.com/wp-content/uploads/2025/08/BLUGIALLO-LOOKBOOK-FW25_WOMENS_NEHRU_HOUNDSTOOTH_JACKET_4284-1500x1875.jpg"], ["Custom Made 'Nehru' Jacket Nocturnal Black Pure Cashmere", "Nocturnal black", "https://blugiallo.com/tailored/custom-made-nehru-jacket-nocturnal-black-pure-cashmere/", "https://blugiallo.com/wp-content/uploads/2025/08/WOMAN_JACKET_BLACK_CASHMERE_0186-1500x1875.jpg"], ["Custom Made 'Perennial' Jacket nocturnal blue brushed wool flannel", "Nocturnal blue", "https://blugiallo.com/tailored/jacket-flannel-midnight-blue-2/", "https://blugiallo.com/wp-content/uploads/2023/08/navy_flannel_jacket_donna4735-1-1500x1875.jpg"]]}, {"n": "Filippa K", "a": "Biblioteksgatan 2", "ll": [59.33379, 18.07302], "plan": 2, "j": [["Sasha Cool Wool Blazer", "Black", "https://www.filippa-k.com/se/en/product/sasha-cool-wool-blazer-black-29107-1433", "https://filippak.centracdn.net/client/dynamic/images/2798_29107-1433-CORE-SS26-0024-1-full.jpg?w=3840"], ["Delilah Blazer", "Dark grey melange", "https://www.filippa-k.com/se/en/product/delilah-blazer-dark-grey-melange-31825-1444", "https://filippak.centracdn.net/client/dynamic/images/2618_31825-1444-SS26-0025-1-full.jpg?w=3840"], ["Davina Oversized Blazer", "Black", "https://www.filippa-k.com/se/en/product/davina-oversized-blazer-black-29585-1433", "https://filippak.centracdn.net/client/dynamic/images/2361_29585-1433-CORE-SS26-0023-1-full.jpg?w=3840"], ["Hailey Blazer", "Ivory", "https://www.filippa-k.com/se/en/product/hailey-blazer-ivory-30967-8498", "https://filippak.centracdn.net/client/dynamic/images/2545_30967-8498-AW25-0018-1-full.jpg?w=3840"]]}, {"n": "Toteme", "a": "Biblioteksgatan 5", "ll": [59.33449, 18.0727], "plan": 3, "j": [["Tailored blazer black", "Black", "https://toteme.com/en-se/products/tailored-blazer-black-1", "https://cdn.shopify.com/s/files/1/0480/1141/1607/files/TOTEME_ECOM_GARDEROB_GARDEROB_BLAZERS_252-WRZ0049-FB0026-001__TAILORED_BLAZER_BLACK__1702_A.jpg?v=1768483094"], ["Pinstripe wool blazer navy/gray", "Navy/gray pinstripe", "https://toteme.com/en-se/products/pinstripe-wool-blazer-navy-gray", "https://cdn.shopify.com/s/files/1/0480/1141/1607/files/TOTEME_ECOM_PS27_BLAZERS_271-WRZ0080-002-516_PINSTRIPE_WOOL_BLAZER_NAVY_GRAY_PINSTRIPE__3123_A.jpg?v=1792483402"], ["Collarless blazer grey", "Grey melange", "https://toteme.com/en-se/products/collarless-blazer-grey", "https://cdn.shopify.com/s/files/1/0480/1141/1607/files/TOTEME_ECOM_PS27_BLAZERS_271-WRZ0070-001-074_COLLARLESS_BLAZER_GREY_MELANGE__3454_A.jpg?v=1791279781"], ["Scarf lapel blazer taupe melange", "Taupe melange", "https://toteme.com/en-se/products/scarf-lapel-blazer-taupe-melange", "https://cdn.shopify.com/s/files/1/0480/1141/1607/files/TOTEME_ECOM_SEASONAL_BLAZERS_FW26_264-WRZ0060-FB0472-433_VISCOSE_WOOL_RWS_TAUPE_MELANGE_SCARF_LAPEL_BLAZER_TAUPE_MELANGE__005_A.jpg?v=1783000144"]]}, {"n": "Acne Studios", "a": "Norrmalmstorg 2", "ll": [59.33322, 18.07378], "j": [["Single-breasted suit jacket", "Black", "https://www.acnestudios.com/se/en/single-breasted-suit-jacket-black/AH0327-900.html", "https://www.acnestudios.com/dw/image/v2/AAXV_PRD/on/demandware.static/-/Sites-acne-product-catalog/default/dwd0969b1c/images/AH/AH0327-/2000x/AH0327-900_A.jpg?sw=750&sh=1125"], ["Layered wool suit jacket", "Beige", "https://www.acnestudios.com/se/en/layered-wool-suit-jacket-beige/AH0358-AEK.html", "https://www.acnestudios.com/dw/image/v2/AAXV_PRD/on/demandware.static/-/Sites-acne-product-catalog/default/dw31d076dd/images/AH/AH0358-/2000x/AH0358-AEK_A.jpg?sw=750&sh=1125"], ["Layered wool suit jacket", "Navy blue", "https://www.acnestudios.com/se/en/layered-wool-suit-jacket-navy-blue/AH0360-885.html", "https://www.acnestudios.com/dw/image/v2/AAXV_PRD/on/demandware.static/-/Sites-acne-product-catalog/default/dwe5585fd8/images/AH/AH0360-/2000x/AH0360-885_A.jpg?sw=750&sh=1125"], ["Pinstripe wool suit jacket", "Black/Teal blue", "https://www.acnestudios.com/se/en/pinstripe-wool-suit-jacket-black-teal-blue/AH0355-DY0.html", "https://www.acnestudios.com/dw/image/v2/AAXV_PRD/on/demandware.static/-/Sites-acne-product-catalog/default/dw193d32c0/images/AH/AH0355-/2000x/AH0355-DY0_A.jpg?sw=750&sh=1125"]]}, {"n": "Rodebjer", "a": "Smålandsgatan 12", "ll": [59.33374, 18.07381], "j": [["The Leah double-breasted blazer", "Black", "https://rodebjer.com/products/the-leah-double-breasted-blazer-black", "https://cdn.shopify.com/s/files/1/0590/9902/1410/files/RodebjerLeah_Black_1_23.jpg?v=1784115643"], ["The soft oversized Vienna blazer", "Dark coffee", "https://rodebjer.com/products/the-soft-oversized-vienna-blazer-dark-coffee", "https://cdn.shopify.com/s/files/1/0590/9902/1410/files/RodebjerVienna_DarkCoffee_1_20.jpg?v=1784117784"], ["The Ouri cinched crepe blazer jacket", "Midnight blue", "https://rodebjer.com/products/the-ouri-cinched-crepe-blazer-jacket-midnight-blue", "https://cdn.shopify.com/s/files/1/0590/9902/1410/files/RodebjerOuri_MidnightBlue_30.jpg?v=1782752846"], ["The Leah double-breasted blazer", "Rock pink", "https://rodebjer.com/products/the-leah-double-breasted-blazer-rock-pink", "https://cdn.shopify.com/s/files/1/0590/9902/1410/files/RodebjerLeah_Rockpinik_4_01_kopia.jpg?v=1787668005"]]}, {"n": "Tiger of Sweden", "a": "Jakobsbergsgatan", "ll": [59.33495, 18.07166], "j": [["Nancy Classic Jacket", "Black", "https://www.tigerofsweden.com/se/en/women/jackets/nancy-classic-jacket-114514050.html", "https://www.tigerofsweden.com/dw/image/v2/AARW_PRD/on/demandware.static/-/Sites-sfra-tos-master-catalog/default/dw5c8a2f39/images/114514_050_lookbook2.jpg?sw=760&sh=760&sm=fit&sfrm=jpg&q=100"], ["Nancy Classic Jacket", "Navy blue", "https://www.tigerofsweden.com/se/en/women/jackets/nancy-classic-jacket-11451409C.html", "https://www.tigerofsweden.com/dw/image/v2/AARW_PRD/on/demandware.static/-/Sites-sfra-tos-master-catalog/default/dw0c9a6454/images/114514_09C_lookbook2.jpg?sw=760&sh=760&sm=fit&sfrm=jpg&q=100"], ["Rita Double-Breased Jacket", "Grey", "https://www.tigerofsweden.com/se/en/women/jackets/rita-double-breased-jacket-11553641P.html", "https://www.tigerofsweden.com/dw/image/v2/AARW_PRD/on/demandware.static/-/Sites-sfra-tos-master-catalog/default/dw1ac0a1bc/images/115536_41P_lookbook2.jpg?sw=760&sh=760&sm=fit&sfrm=jpg&q=100"], ["Elmi Wool Stripe Jacket", "Black", "https://www.tigerofsweden.com/se/en/women/jackets/elmi-wool-stripe-jacket-115527050.html", "https://www.tigerofsweden.com/dw/image/v2/AARW_PRD/on/demandware.static/-/Sites-sfra-tos-master-catalog/default/dwbd008f6a/images/115527_050_lookbook2.jpg?sw=760&sh=760&sm=fit&sfrm=jpg&q=100"]]}, {"n": "ARKET", "a": "Drottninggatan 53", "ll": [59.33328, 18.0619], "j": [["Skräddad enkelknäppt kavaj", "Black", "https://www.arket.com/sv-se/product/relaxed-blazer-black-1350717001/", "https://media.arket.com/assets/006/a4/87/a4874c233fc20f5280557b872ae1ea4ecc3c1f3b.jpg?imwidth=768"], ["Oversize kavaj i ullblandning", "Beige", "https://www.arket.com/sv-se/product/wool-blend-relaxed-blazer-beige-1356957003/", "https://media.arket.com/assets/006/b9/13/b913089c944b63bb1f729e75112f16df1c212b32.jpg?imwidth=768"], ["Oversize kavaj i ullblandning", "Black", "https://www.arket.com/sv-se/product/wool-blend-relaxed-blazer-black-1356957001/", "https://media.arket.com/assets/006/94/fa/94fa10631db8bd2e334e5d67703bfe17717b87cc.jpg?imwidth=768"], ["Peplumkavaj", "Dark grey", "https://www.arket.com/sv-se/product/sculptural-blazer-dark-grey-1363056001/", "https://media.arket.com/assets/006/3d/ce/3dce468583090c7a4ff127747bd72cf3df6b494a.jpg?imwidth=768"]]}, {"n": "& Other Stories", "a": "Stureplan", "ll": [59.33527, 18.07252], "j": []}, {"n": "Massimo Dutti", "a": "Humlegårdsgatan", "ll": [59.33679, 18.07457], "j": []}, {"n": "By Malene Birger", "a": "Biblioteksgatan", "ll": [59.33462, 18.07289], "j": []}, {"n": "Max Mara", "a": "Birger Jarlsgatan", "ll": [59.33441, 18.07469], "j": []}, {"n": "COS", "a": "Mäster Samuelsgatan", "ll": [59.33421, 18.07269], "j": []}, {"n": "NK", "a": "Hamngatan 18–20", "ll": [59.33312, 18.06901], "plan": 4, "note": "Department store: many brands under one roof", "j": [["House of Dagmar · Classic wool jacket", "Black", "https://www.nk.se/dagmar/kavaj-classic-wool-svart-v00108807", "https://www.nk.se/globalassets/61654778_60573279-999-_1.jpg?ref=96E336C2C1&w=640&mode=pad&h=800&format=jpg&quality=85"], ["Weekend Max Mara · Pinstripe wool jacket", "Medium grey", "https://www.nk.se/weekend-max-mara/kavaj-pinstripe-wool-medium-grey-v00196541", "https://www.nk.se/globalassets/61684625_60623230-002-_1.jpg?ref=89DFD10A5A&w=640&mode=pad&h=800&format=jpg&quality=85"], ["Newhouse · Jaquie blazer", "Beige", "https://www.nk.se/newhouse/jaquie-blazer-beige-v00195591", "https://www.nk.se/globalassets/100493-140-pack-white.jpg?ref=F7C57CB6AF&w=640&mode=pad&h=800&format=jpg&quality=85"], ["BOSS · Jialean jacket", "Navy", "https://www.nk.se/boss/kavaj-jialean-marin-v00196243", "https://www.nk.se/globalassets/61654182_60625126-404-_1.jpg?ref=8A813415D3&w=640&mode=pad&h=800&format=jpg&quality=85"], ["Malina · Carol fitted bouclé jacket", "Champagne", "https://www.nk.se/malina/kavaj-carol-fitted-boucle-champagne-v00196361", "https://www.nk.se/globalassets/61654778_60621621-champagne-_1.png?ref=877A203255&w=640&mode=pad&h=800&format=jpg&quality=85"]]}];
-    const planned = stores.filter(s => s.plan).sort((a, b) => a.plan - b.plan);
-    stores.sort((a, b) => (a.plan || 99) - (b.plan || 99));
+    const crewList = [['Bibblan', 'bibblan'], ['Kajsa', 'kajsa'], ['Arvid', 'arvid'], ['Simon', 'simon'], ['Charlie', 'charlie'], ['Frida', 'frida'], ['Christian', 'christian'], ['Daniel', 'daniel']];
+    const lunches = [
+      { n: 'Schmaltz', a: 'Nybrogatan 19 · deli and bar', ll: [59.33504, 18.07753] },
+      { n: 'Brasserie Astoria', a: 'Nybrogatan 15 · French and Italian brasserie', ll: [59.33474, 18.07728] },
+      { n: 'Bobergs Matsal', a: 'NK, Hamngatan 18–20 · 4th floor', ll: [59.33312, 18.06901] },
+      { n: 'Sturehof', a: 'Stureplan 2 · fish and seafood', ll: [59.33585, 18.0733] },
+      { n: 'Riche', a: 'Birger Jarlsgatan 4 · bistro', ll: [59.33359, 18.07557] },
+      { n: 'Prinsen', a: 'Mäster Samuelsgatan 4 · classic Swedish', ll: [59.3344, 18.07334] },
+    ];
+    const KEY = 'associejul-plan';
+    const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch { return null; } })();
+    const state = saved || {
+      stops: stores.filter(s => s.plan).sort((a, b) => a.plan - b.plan).map(s => s.n),
+      crew: ['Kajsa', 'Bibblan'],
+      lunch: 'Schmaltz',
+    };
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
     const hover = matchMedia('(hover: hover)').matches;
+    const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+    const byName = Object.fromEntries(stores.map(s => [s.n, s]));
 
     const map = L.map('map', { scrollWheelZoom: false });
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
     }).addTo(map);
-    L.polyline(planned.map(s => s.ll), { color: '#ffd21f', weight: 2.5, opacity: .9, dashArray: '2 7', lineCap: 'round' }).addTo(map);
+    const route = L.polyline([], { color: '#ffd21f', weight: 2.5, opacity: .9, dashArray: '2 7', lineCap: 'round' }).addTo(map);
 
-    const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-    const mapCard = s => `<div class="mc"><span class="n">${s.plan ? 'STOP ' + s.plan : 'OPTION'}</span><b>${esc(s.n)}</b><span class="a">${esc(s.a)}</span>` +
+    const stopNo = s => state.stops.indexOf(s.n) + 1;
+    const mapCard = s => { const k = stopNo(s);
+      return `<div class="mc"><span class="n">${k ? 'STOP ' + k : 'OPTION'}</span><b>${esc(s.n)}</b><span class="a">${esc(s.a)}</span>` +
       (s.j.length ? `<div class="row">${s.j.slice(0, 4).map(([n, c, u, im]) =>
         `<a href="${u}" target="_blank" rel="noopener" title="${esc(n)}"><img src="${im}" alt="${esc(n)}, ${esc(c)}" loading="lazy"></a>`).join('')}</div>`
-        : `<span class="none">${s.note ? esc(s.note) : 'No jackets collected yet'}</span>`) + `</div>`;
+        : `<span class="none">${s.note ? esc(s.note) : 'No jackets collected yet'}</span>`) + `</div>`; };
 
+    // shop pins and the stores list
     const rows = document.getElementById('rows');
-    const marks = stores.map(s => {
-      const html = s.plan ? `<div class="pin">${s.plan}</div>` : '<div class="opt"></div>';
-      const size = s.plan ? 28 : 11;
-      const m = L.marker(s.ll, { icon: L.divIcon({ className: '', html, iconSize: [size, size], iconAnchor: [size / 2, size / 2] }),
-        title: s.n, zIndexOffset: s.plan ? 1000 : 0 }).addTo(map);
-      m.bindPopup(mapCard(s), { offset: [0, -size / 2], maxWidth: 260, autoPanPaddingTopLeft: [10, 60] });
-      if (hover) { m.on('mouseover', () => m.openPopup()); }
-
-      const el = document.createElement('div'); el.className = 'store';
-      el.innerHTML = `<div class="top"><span class="no">${s.plan || '·'}</span><span><span class="nm">${esc(s.n)}</span>` +
-        `<span class="ad">${esc(s.a)}</span>${s.note ? `<span class="nt">${esc(s.note)}</span>` : ''}</span>` +
-        `<span class="st ${s.plan ? 'plan' : 'maybe'}">${s.plan ? '● PLANNED' : '○ OPTION'}</span></div>` +
+    stores.forEach(s => {
+      s.m = L.marker(s.ll, { title: s.n }).addTo(map);
+      s.m.bindPopup(() => mapCard(s), { maxWidth: 260, autoPanPaddingTopLeft: [10, 60] });
+      if (hover) s.m.on('mouseover', () => s.m.openPopup());
+      const el = document.createElement('div'); el.className = 'store'; s.el = el;
+      el.innerHTML = `<div class="top"><span class="no"></span><span><span class="nm">${esc(s.n)}</span>` +
+        `<span class="ad">${esc(s.a)}</span>${s.note ? `<span class="nt">${esc(s.note)}</span>` : ''}</span><span class="st"></span></div>` +
         (s.j.length ? `<div class="cards">${s.j.map(([n, c, u, im]) =>
           `<a class="card" href="${u}" target="_blank" rel="noopener"><img src="${im}" alt="${esc(n)}, ${esc(c)}" loading="lazy"><b>${esc(n)}</b><span>${esc(c)}</span></a>`).join('')}</div>` : '');
       el.querySelector('.top').addEventListener('click', () => {
-        map.flyTo(s.ll, 17, { duration: .6 }); setTimeout(() => m.openPopup(), 650);
+        map.flyTo(s.ll, 17, { duration: .6 }); setTimeout(() => s.m.openPopup(), 650);
         document.getElementById('map').scrollIntoView({ behavior: 'smooth', block: 'center' });
       });
-      m.on('popupopen', () => el.classList.add('on')); m.on('popupclose', () => el.classList.remove('on'));
+      s.m.on('popupopen', () => el.classList.add('on')); s.m.on('popupclose', () => el.classList.remove('on'));
       rows.appendChild(el);
-      return m;
     });
+    // lunch pins
+    lunches.forEach(l => {
+      l.m = L.marker(l.ll, { title: l.n }).addTo(map);
+      l.m.bindPopup(`<div class="mc"><span class="n">LUNCH</span><b>${esc(l.n)}</b><span class="a">${esc(l.a)}</span></div>`, { maxWidth: 240 });
+      if (hover) l.m.on('mouseover', () => l.m.openPopup());
+    });
+
+    // picker
+    const stopChips = document.getElementById('stopChips');
+    stores.forEach(s => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.innerHTML = `<i></i>${esc(s.n)}`; s.chip = b;
+      b.addEventListener('click', () => { const i = state.stops.indexOf(s.n);
+        if (i >= 0) state.stops.splice(i, 1); else state.stops.push(s.n); render(); });
+      stopChips.appendChild(b);
+    });
+    const crewBox = document.getElementById('crew');
+    crewList.forEach(([n, f]) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'who'; b.dataset.n = n;
+      b.innerHTML = `<img src="people/${f}.jpg" alt="${n}">${n}`;
+      b.addEventListener('click', () => { const i = state.crew.indexOf(n);
+        if (i >= 0) state.crew.splice(i, 1); else state.crew.push(n); render(); });
+      crewBox.appendChild(b);
+    });
+    const lunchBox = document.getElementById('lunch');
+    lunches.forEach(l => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'lu'; b.dataset.n = l.n;
+      b.innerHTML = `<b>${esc(l.n)}</b><span>${esc(l.a)}</span>`;
+      b.addEventListener('click', () => { state.lunch = state.lunch === l.n ? '' : l.n; render(); });
+      lunchBox.appendChild(b); l.btn = b;
+    });
+
+    const ticketText = () => {
+      const st = state.stops.length ? state.stops.map((n, i) => `${i + 1} ${n}`).join(' › ') : '-';
+      return [`ORDER  KJS LN · ASSOCIEJUL DAY`, `STOPS  ${st}`, `LUNCH  ${state.lunch || '-'}`, `CREW   ${state.crew.join(', ') || '-'}`];
+    };
+    function render() {
+      stores.forEach(s => {
+        const k = stopNo(s), size = k ? 28 : 11;
+        s.m.setIcon(L.divIcon({ className: '', html: k ? `<div class="pin">${k}</div>` : '<div class="opt"></div>', iconSize: [size, size], iconAnchor: [size / 2, size / 2] }));
+        s.m.setZIndexOffset(k ? 1000 : 0);
+        s.m.getPopup().options.offset = [0, -size / 2];
+        s.chip.classList.toggle('on', !!k); s.chip.querySelector('i').textContent = k || '';
+        s.el.querySelector('.no').textContent = k || '·';
+        const st = s.el.querySelector('.st'); st.className = 'st ' + (k ? 'plan' : 'maybe'); st.textContent = k ? '● STOP ' + k : '○ OPTION';
+      });
+      lunches.forEach(l => { const on = state.lunch === l.n;
+        l.m.setIcon(L.divIcon({ className: '', html: `<div class="lpin${on ? ' on' : ''}">L</div>`, iconSize: [22, 22], iconAnchor: [11, 11] }));
+        l.m.setZIndexOffset(900); l.btn.classList.toggle('on', on);
+        if (on && !map.hasLayer(l.m)) l.m.addTo(map); if (!on && map.hasLayer(l.m)) l.m.remove(); });
+      crewBox.querySelectorAll('.who').forEach(b => b.classList.toggle('on', state.crew.includes(b.dataset.n)));
+      route.setLatLngs(state.stops.map(n => byName[n].ll));
+      const t = ticketText();
+      document.getElementById('ticket').innerHTML = t.map(l => `<b>${esc(l.slice(0, 7))}</b>${esc(l.slice(7))}`).join('\n');
+      save();
+    }
+    const send = async () => {
+      const text = ticketText().join('\n');
+      const hint = document.getElementById('sendhint');
+      if (navigator.share) { try { await navigator.share({ title: 'Associejul day', text }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+      try { await navigator.clipboard.writeText(text); hint.textContent = 'COPIED · PASTE IT TO BIBBLAN'; } catch { hint.textContent = 'COPY THE TICKET ABOVE'; }
+    };
+    document.getElementById('send').addEventListener('click', send);
+    document.getElementById('send2').addEventListener('click', send);
+    render();
     document.getElementById('count').textContent = `${stores.reduce((n, s) => n + s.j.length, 0)} JACKETS · ${stores.length} STORES`;
-    map.fitBounds(L.latLngBounds(planned.map(s => s.ll)), { padding: [46, 46] });
+    const focus = state.stops.length ? state.stops.map(n => byName[n].ll) : stores.map(s => s.ll);
+    map.fitBounds(L.latLngBounds(focus.concat(lunches.filter(l => l.n === state.lunch).map(l => l.ll))), { padding: [46, 46] });
 
     // text snow
     (() => { const box = document.getElementById('snowtxt'); if (!box) return;
